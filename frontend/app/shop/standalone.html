@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skincare Shop - Standalone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .location-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-banner {
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: #1565c0;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .product-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #7c3aed;
+            margin-bottom: 10px;
+        }
+
+        .product-retailer {
+            display: inline-block;
+            background: #f3f4f6;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .product-link {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: #7c3aed;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .product-link:hover {
+            background: #6d28d9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #7c3aed;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            color: #c33;
+        }
+
+        .error button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #c33;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .error button:hover {
+            background: #a22;
+        }
+
+        footer {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .location-info {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ Skincare Shop</h1>
+            <div class="location-info" id="locationInfo">
+                <span>📍 Detecting location...</span>
+            </div>
+        </header>
+
+        <div id="infoBanner" class="info-banner" style="display: none;">
+            <strong>📍 Your Location:</strong> <span id="country"></span> | 
+            <strong> 💵 Currency:</strong> All prices displayed in <span id="currency"></span>
+        </div>
+
+        <div id="content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Scraping skincare products...</p>
+                <p style="font-size: 12px; margin-top: 10px; color: #999;">This may take a moment</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Product data scraped from reputable skincare retailers</p>
+            <p style="margin-top: 5px;">Prices are converted to your local currency for convenience</p>
+        </footer>
+    </div>
+
+    <script>
+        // Note: This standalone HTML file requires a backend API endpoint
+        // Replace 'YOUR_API_URL' with your actual API endpoint URL
+        const API_URL = '/api/scrape-skincare'; // Change this to your API URL
+
+        async function fetchProducts() {
+            const contentDiv = document.getElementById('content');
+            const locationInfo = document.getElementById('locationInfo');
+            const infoBanner = document.getElementById('infoBanner');
+            
+            try {
+                // Show loading state
+                contentDiv.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Scraping skincare products...</p>
+                        <p style="font-size: 12px; margin-top: 10px; color: #999;">This may take a moment</p>
+                    </div>
+                `;
+
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                if (data.success && data.products.length > 0) {
+                    // Update location info
+                    if (data.location) {
+                        locationInfo.innerHTML = `
+                            <span>📍 ${data.location.country}</span>
+                            <span style="margin: 0 10px;">•</span>
+                            <span>💵 ${data.location.currency}</span>
+                        `;
+                        
+                        document.getElementById('country').textContent = data.location.country;
+                        document.getElementById('currency').textContent = data.location.currency;
+                        infoBanner.style.display = 'block';
+                    }
+
+                    // Render products
+                    renderProducts(data.products);
+                } else {
+                    throw new Error(data.error || 'No products found');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                contentDiv.innerHTML = `
+                    <div class="error">
+                        <h2>Error Loading Products</h2>
+                        <p>${error.message}</p>
+                        <button onclick="fetchProducts()">Try Again</button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderProducts(products) {
+            const contentDiv = document.getElementById('content');
+            
+            if (products.length === 0) {
+                contentDiv.innerHTML = `
+                    <div class="error">
+                        <p>No products found</p>
+                        <button onclick="fetchProducts()">Refresh</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const productsHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; color: #333; margin-bottom: 5px;">
+                        Found ${products.length} Skincare Products
+                    </h2>
+                    <p style="color: #666; font-size: 14px;">
+                        Prices converted to your local currency
+                    </p>
+                </div>
+                <div class="products-grid">
+                    ${products.map(product => `
+                        <div class="product-card">
+                            <img 
+                                src="${product.imageUrl || 'data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\"%3E%3Crect fill=\"%23f0f0f0\" width=\"300\" height=\"300\"/%3E%3Ctext fill=\"%23999\" font-family=\"sans-serif\" font-size=\"18\" x=\"50%25\" y=\"50%25\" text-anchor=\"middle\" dy=\".3em\"%3ENo Image%3C/text%3E%3C/svg%3E'}" 
+                                alt="${product.name}"
+                                class="product-image"
+                                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\"%3E%3Crect fill=\"%23f0f0f0\" width=\"300\" height=\"300\"/%3E%3Ctext fill=\"%23999\" font-family=\"sans-serif\" font-size=\"18\" x=\"50%25\" y=\"50%25\" text-anchor=\"middle\" dy=\".3em\"%3ENo Image%3C/text%3E%3C/svg%3E'"
+                            >
+                            <div class="product-info">
+                                <h3 class="product-name">${escapeHtml(product.name)}</h3>
+                                <p class="product-description">${escapeHtml(product.description)}</p>
+                                <div class="product-price">${product.price}</div>
+                                <span class="product-retailer">${product.retailer}</span>
+                                <a href="${product.productUrl}" target="_blank" rel="noopener noreferrer" class="product-link">
+                                    View Product →
+                                </a>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            contentDiv.innerHTML = productsHTML;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Load products on page load
+        fetchProducts();
+    </script>
+</body>
+</html>
+

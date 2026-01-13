@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skincare Shop - Google Search Scraper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .header-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .location-badge {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #c33;
+            text-align: center;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .product-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .price-converted {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .price-original {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .product-retailer {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .product-link {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: auto;
+        }
+
+        .product-link:hover {
+            background: #5568d3;
+        }
+
+        .info-banner {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-banner p {
+            color: #333;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 16px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .header-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ Skincare Shop</h1>
+            <p style="color: #666; margin-bottom: 12px;">
+                Real products scraped from legitimate skincare websites discovered via Google search
+            </p>
+            <div class="header-info">
+                <div id="location-info" class="location-badge">
+                    📍 Detecting location...
+                </div>
+                <button class="refresh-btn" onclick="loadProducts()">🔄 Refresh Products</button>
+            </div>
+        </header>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Searching Google for legitimate skincare websites...</p>
+            <p style="font-size: 0.9rem; margin-top: 8px; opacity: 0.8;">
+                This may take 30-60 seconds
+            </p>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="content" style="display: none;">
+            <div class="info-banner">
+                <p>
+                    <strong>📍 Your Location:</strong> <span id="location-country">-</span> | 
+                    <strong> 💵 Currency:</strong> All prices displayed in <span id="location-currency">-</span>
+                </p>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-label">Products Found</div>
+                        <div class="stat-value" id="product-count">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Scraping Duration</div>
+                        <div class="stat-value" id="scraping-duration">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="products-grid" class="products-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/google-scrape-skincare';
+
+        async function loadProducts() {
+            const loadingEl = document.getElementById('loading');
+            const errorEl = document.getElementById('error');
+            const contentEl = document.getElementById('content');
+            const productsGrid = document.getElementById('products-grid');
+
+            // Show loading, hide error and content
+            loadingEl.style.display = 'block';
+            errorEl.style.display = 'none';
+            contentEl.style.display = 'none';
+            productsGrid.innerHTML = '';
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                const duration = ((Date.now() - startTime) / 1000).toFixed(1);
+
+                if (data.success && data.products) {
+                    // Update location info
+                    if (data.location) {
+                        document.getElementById('location-info').textContent = 
+                            `📍 ${data.location.country} | 💵 ${data.location.currency}`;
+                        document.getElementById('location-country').textContent = data.location.country;
+                        document.getElementById('location-currency').textContent = data.location.currency;
+                    }
+
+                    // Update stats
+                    document.getElementById('product-count').textContent = data.products.length;
+                    document.getElementById('scraping-duration').textContent = 
+                        data.duration || `${duration}s`;
+
+                    // Render products
+                    if (data.products.length === 0) {
+                        productsGrid.innerHTML = '<p style="color: white; text-align: center; padding: 40px;">No products found. Try refreshing.</p>';
+                    } else {
+                        data.products.forEach(product => {
+                            const card = createProductCard(product);
+                            productsGrid.appendChild(card);
+                        });
+                    }
+
+                    loadingEl.style.display = 'none';
+                    contentEl.style.display = 'block';
+                } else {
+                    throw new Error(data.error || 'Failed to load products');
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                errorEl.innerHTML = `
+                    <h3>❌ Error Loading Products</h3>
+                    <p>${error.message}</p>
+                    <button class="refresh-btn" onclick="loadProducts()" style="margin-top: 12px;">
+                        Try Again
+                    </button>
+                `;
+            }
+        }
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+
+            const imageHtml = product.imageUrl 
+                ? `<img src="${product.imageUrl}" alt="${product.name}" class="product-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                   <div style="display: none; width: 100%; height: 250px; background: #f5f5f5; align-items: center; justify-content: center; color: #999;">
+                       <span>No Image</span>
+                   </div>`
+                : `<div style="width: 100%; height: 250px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; color: #999;">
+                     <span>No Image</span>
+                   </div>`;
+
+            const priceHtml = product.originalCurrency !== product.currency
+                ? `<div class="price-converted">${product.price}</div>
+                   <div class="price-original">${product.originalCurrency} ${product.originalPrice.toFixed(2)}</div>`
+                : `<div class="price-converted">${product.price}</div>`;
+
+            card.innerHTML = `
+                ${imageHtml}
+                <div class="product-info">
+                    <div class="product-retailer">${product.retailer}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-description">${product.description || product.name}</div>
+                    <div class="product-price">
+                        ${priceHtml}
+                    </div>
+                    <a href="${product.productUrl}" target="_blank" rel="noopener noreferrer" class="product-link">
+                        View Product →
+                    </a>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Load products on page load
+        window.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>
+

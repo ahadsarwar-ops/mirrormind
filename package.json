@@ -1,0 +1,26 @@
+{
+  "name": "mirrormind-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MirrorMind monorepo workspace",
+  "scripts": {
+    "dev": "npm run dev:frontend",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:all": "concurrently -n \"frontend,backend\" -c \"cyan,magenta\" \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install",
+    "test:db": "tsx scripts/test-mongodb-connection.ts",
+    "test:ip": "node test-ip-detection.js",
+    "test:ip:quick": "node test-ip-detection-quick.js",
+    "scrape": "tsx scripts/scrape-products.ts",
+    "scrape:shop": "tsx scripts/scrape-skincare-shop.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "tsx": "^4.20.6"
+  }
+}
+
